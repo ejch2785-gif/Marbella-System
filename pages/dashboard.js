@@ -36,13 +36,38 @@ function renderShellChrome(titulo) {
       </div>`
   ).join("");
 
-  const bottomNavHtml = navItems.slice(0, 4).map(
+  // La barra inferior del celular solo tiene espacio cómodo para 4 accesos.
+  // Si hay más secciones que eso (ej. el administrador con Catálogo, Usuarios,
+  // Respaldo...), las primeras 3 quedan fijas y el resto se agrupa en "Más".
+  const CUPO_BOTTOM_NAV = 4;
+  const necesitaMas = navItems.length > CUPO_BOTTOM_NAV;
+  const itemsFijos = necesitaMas ? navItems.slice(0, CUPO_BOTTOM_NAV - 1) : navItems.slice(0, CUPO_BOTTOM_NAV);
+  const itemsMas = necesitaMas ? navItems.slice(CUPO_BOTTOM_NAV - 1) : [];
+
+  const bottomNavHtml = itemsFijos.map(
     (item) => `
       <a class="bottom-nav-item" data-route="${item.route}" onclick="Router.navigate('${item.route}'); return false;">
         <span class="bottom-nav-icon">${item.icon}</span>
         <span>${item.label.split(" ")[0]}</span>
       </a>`
-  ).join("");
+  ).join("") + (
+    necesitaMas
+      ? `<a class="bottom-nav-item" onclick="abrirMasSecciones(); return false;">
+          <span class="bottom-nav-icon">⋯</span>
+          <span>Más</span>
+        </a>`
+      : ""
+  );
+
+  const masSeccionesHtml = itemsMas
+    .map(
+      (item) => `
+      <button class="mas-secciones-item" onclick="Router.navigate('${item.route}'); cerrarMasSecciones();">
+        <span class="nav-icon">${item.icon}</span>
+        <span>${item.label}</span>
+      </button>`
+    )
+    .join("");
 
   const inicial = usuario ? usuario.nombreCompleto.charAt(0).toUpperCase() : "?";
   const nombreMostrado = usuario ? usuario.nombreCompleto : "Sin sesión";
@@ -88,7 +113,23 @@ function renderShellChrome(titulo) {
     <nav class="bottom-nav">
       <div class="bottom-nav-list">${bottomNavHtml}</div>
     </nav>
+
+    <div id="mas-secciones-overlay" class="mas-secciones-overlay" style="display:none;" onclick="if(event.target===this) cerrarMasSecciones();">
+      <div class="mas-secciones-panel">
+        <div class="mas-secciones-handle"></div>
+        ${masSeccionesHtml}
+      </div>
+    </div>
   `;
+}
+
+function abrirMasSecciones() {
+  document.getElementById("mas-secciones-overlay").style.display = "flex";
+}
+
+function cerrarMasSecciones() {
+  const el = document.getElementById("mas-secciones-overlay");
+  if (el) el.style.display = "none";
 }
 
 function renderDashboard() {

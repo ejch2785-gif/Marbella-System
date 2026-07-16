@@ -12,7 +12,7 @@
    actualización del cache en los dispositivos ya instalados.
    ============================================================ */
 
-const CACHE_VERSION = "marbella-v22";
+const CACHE_VERSION = "marbella-v23";
 
 const APP_SHELL_FILES = [
   "./",
